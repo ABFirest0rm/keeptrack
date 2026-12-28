@@ -99,24 +99,14 @@ with every drawn box.
 
 ## Design decisions
 
-- **Bounded queues with drop-oldest** (`frame_skip_fun.safe_put_to_queue`): under load the pipeline
-  sheds stale frames instead of accumulating latency — for live video, a fresh frame beats a complete backlog.
-- **Frame skipping, but every frame is shown.** YOLO and the tracker run on every 2nd frame
-  (`--detect-every 2`). On the frames in between, the display redraws the last tracker boxes, so the
-  video stays smooth at full rate. Face recognition runs asynchronously in its own process on the latest frame with tracks.
-  Its results update the `track_id → identity` map, so face rec never blocks the video.
-- **Producer-paced, not consumer-paced.** Capture paces frames to the target fps (files replay at 1×
-  speed, decimated like a live camera). The display shows each frame as soon as it arrives. An earlier
-  display-side `sleep` held the consumer at the same rate as the producer, so any jitter left a
-  permanently full queue, so the display no longer sleeps.
-- **Several tracks can share one identity, confirmed by repeated matches.** A track is named after two
-  agreeing face matches and renamed only after three contradicting ones in a row; earlier tracks keep
-  the name, which is robust to tracker ID changes. A name on two visible boxes is marked uncertain.
-  The first name arrives a little later in exchange for a stable one.
-- **Face↔track association** (`match_fbbox_to_tbbox_fn.py`): vectorized containment mask (faces inside
-  person boxes), nearest-top-edge selection, and conflict resolution when two faces claim one track.
-- **Process-per-stage** (not threads) to sidestep the GIL for CPU-heavy stages.
-
+- **Always show the newest frame.** If a stage falls behind, old frames are dropped, so delay does not
+  build up.
+- **Detect every 2nd frame, show every frame.** The frames in between reuse the last boxes, which keeps
+  video smooth for half the detection work.
+- **Face recognition runs on the side.** It has its own process, so a slow face match never freezes the video.
+- **A name needs proof.** Two matching faces give a track its name; three different ones in a row are
+  needed to change it. A name showing on two people at once is marked with `?`.
+- **One process per stage**, so Python's global lock does not make the stages wait on each other.
 
 ## Running
 
