@@ -117,6 +117,8 @@ late and still lands on the right person, because it is attached to a Track ID, 
 
 ## Design decisions
 
+- **Matching faces to bodies without IoU.** A face covers too little of a body box for IoU to be reliable,
+  so each face goes to the body that contains it with the closest top edge.
 - **Always show the newest frame.** If a stage falls behind, old frames are dropped, so delay does not
   build up.
 - **A name needs proof.** Two matching faces give a track its name; three different ones in a row are
