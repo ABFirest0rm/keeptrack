@@ -1,0 +1,17 @@
+# Copy to config.toml and run:  python main_multi_cam.py --config config.toml
+# Any command-line flag overrides the value here.
+
+source = ["path/to/video.mp4"]  # placeholder. One entry per camera; a webcam is "webcam:<device name>"
+tracker = "boosttrack"          # or "botsort"
+no_face = true                  # set false once you have built a face DB (see README)
+face_db = "face_db/bgr/face_db.pt"
+name_map = "face_db/bgr/name_map.npy"
+threshold = 0.5
+width = 1280
+height = 720
+fps = 24
+detect_every = 2                # YOLO + tracker on every Nth frame; every frame is still shown
+native = false                  # true = keep source resolution
+show_tracks = false             # true = thin boxes on unidentified tracks
+save_dir = "out"                # annotated MP4 per source; remove to skip saving
+headless = false                # true = no preview window

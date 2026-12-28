@@ -21,3 +21,12 @@ database_pics/
 
 # unrelated scratch file
 not_project.py
+
+# demo outputs, face DB (biometric embeddings) and local data
+out/
+face_db/
+config.toml
+system.log
+
+# ...except the README demo video
+!docs/media/*.mp4

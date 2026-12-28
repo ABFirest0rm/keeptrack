@@ -25,7 +25,7 @@ def add_to_db(database_folders, database_save_path, name_map_save_path, face_rec
         name_map = []
     else:
         face_embeddings = face_embeddings.tolist()
-        name_map = name_map.to_list()
+        name_map = name_map.tolist()
 
     already_in_db = set(name_map)
 
@@ -47,7 +47,7 @@ def add_to_db(database_folders, database_save_path, name_map_save_path, face_rec
                 pic_pil = Image.open(str(pic)).convert('RGB')
                 print(pic)
 
-                face = face_rec_model.get(np.array(pic_pil))
+                face = face_rec_model.get(np.array(pic_pil)[:, :, ::-1].copy())
                 if face:
                     face_embeddings.append(face[0].normed_embedding)
                     name_map.append(person_name)

@@ -1,13 +1,15 @@
 # Install the CUDA build of torch/torchvision for your GPU first: https://pytorch.org/get-started/locally/
-torch
-torchvision
-ultralytics
-boxmot
-insightface
-onnxruntime-gpu
-av
-opencv-python
-numpy
-pillow
-psutil
-nvidia-ml-py
+#   e.g.  uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Known-good versions (tested on Windows 11, RTX 4060 Laptop, Python 3.12):
+torch==2.11.0
+torchvision==0.26.0
+ultralytics==8.4.215
+boxmot>=16,<17            # boxmot 17+ changed the API (no top-level BoostTrack/BotSort); this code targets 16.x
+insightface==2.1
+onnxruntime-gpu==1.23.2   # must match torch's CUDA major (cu128 -> CUDA 12). 1.32+ is CUDA 13 and silently falls back to CPU
+av==19.0.2
+opencv-python==4.14.0.94
+numpy==2.5.4
+pillow==13.0.0
+psutil==7.2.2
+nvidia-ml-py==13.615.71

@@ -1,12 +1,7 @@
-# import torch
-# from boxmot import BotSort
 from pathlib import Path
 from torchvision import transforms
 from ultralytics import YOLO
 from insightface.app import FaceAnalysis
-
-# device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-
 
 def get_tracker(name, device):
     if name == 'botsort':
@@ -14,8 +9,8 @@ def get_tracker(name, device):
         from boxmot import BotSort
 
         botsort_tracker = BotSort(
-            reid_weights=Path('../osnet_x0_25_msmt17.pt'),  # Path to ReID model
-            device=device,  # Use CPU for inference
+            reid_weights=Path(__file__).resolve().parent / 'osnet_x0_25_msmt17.pt',
+            device=device,
             half=False,
             with_reid=True
         )
@@ -26,8 +21,8 @@ def get_tracker(name, device):
         print(f"USING TRACKER {name}")
         from boxmot import BoostTrack
         boosttrack_tracker = BoostTrack(
-            reid_weights=Path('osnet_x0_25_msmt17.pt'),  # Path to ReID model
-            device=device,  # Use CPU for inference
+            reid_weights=Path(__file__).resolve().parent / 'osnet_x0_25_msmt17.pt',
+            device=device,
             half=False,
             with_reid=True,
             use_ecc=False

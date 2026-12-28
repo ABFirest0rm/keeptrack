@@ -1,79 +1,26 @@
+"""Face recognition. Input frames must be BGR (OpenCV convention)."""
 import numpy as np
 import torch
 
 device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-def recognize_faces(face_rec_model, frame,
-                    face_db, name_map,
-                    conf=0.6, device=device):
+def recognize_faces(face_rec_model, frame, face_db, name_map, conf=0.6, device=device):
     faces = face_rec_model.get(frame)
-    bboxes = []
-    embeddings = []
-
     if not faces:
-        return (np.empty((0, 5)).astype(np.int32),
-                np.empty(0).astype(np.int32),
-                np.empty(0).astype(np.int32))
-    for face in faces:
-        embeddings.append(face.normed_embedding)
-        bboxes.append(face.bbox)
-
-    bboxes = np.array(bboxes).astype(np.float32)
-    embeddings_tensor = torch.from_numpy(
-        np.array(
-            embeddings).astype(np.float32)).to(device)
-
-    similarities = torch.mm(face_db, embeddings_tensor.t())
-
-    max_sims, indices = similarities.max(dim=0)
-
-    conf_indices = indices[max_sims > conf].cpu().numpy()
-    conf_scores = max_sims[max_sims > conf].cpu().numpy()
-
-    # print("conf ind", conf_indices)
-    # print("sim of conf", similarities[conf_indices].argmax(dim=1).cpu().numpy())
-
-    # More than 1 face in DB has a greater than threshold match
-    # with multiple faces (bboxes)
-    # Filter the one with higest score
-    if len(np.unique(conf_indices)) != len(conf_indices):
-        new_vals = dict()
-        valid_indices = set()
-        for i, (ind, sim) in enumerate(zip(conf_indices, max_sims.cpu().numpy())):
-            if ind not in new_vals:
-                new_vals[ind] = (sim, i)
-                valid_indices.add(i)
-
-            else:
-                a_s, a_i = new_vals[ind]
-                if a_s < sim:
-                    new_vals[ind] = (sim, i)
-                    valid_indices.remove(a_i)
-                    valid_indices.add(i)
-
-        valid_mask = np.array(list(valid_indices), dtype=np.int32)
-
-        conf_indices = conf_indices[valid_mask]
-        conf_scores = max_sims.cpu().numpy()[valid_mask]
-
-    conf_bboxes = bboxes[similarities[conf_indices].argmax(dim=1).cpu().numpy()]
-    # print("conf_bboxes", conf_bboxes)
-
-    # print(conf_bboxes)
-
-    fbbox_track_ids = np.hstack(
-        (conf_bboxes,  # conf_bboxes
-         -1 * np.ones(
-             (conf_bboxes.shape[0], 1)
-         )  # -1 default tracking bbox unknows
-         ), dtype=np.float32
-    )
-
-    # print(fbbox_track_ids)
-
-    return (fbbox_track_ids,
-            # name_map[confident indices]
-            name_map[conf_indices],
-            # confidence values
-            conf_scores
-            )
+        return np.empty((0,5),np.float32), np.empty(0,dtype=str), np.empty(0,np.float32)
+    # Keep original face indexes throughout filtering. Gallery rows are NOT face indexes.
+    embeddings=torch.as_tensor(np.array([f.normed_embedding for f in faces]),dtype=torch.float32,device=face_db.device)
+    similarities=face_db @ embeddings.T
+    scores, indices=similarities.max(dim=0)
+    scores=scores.detach().cpu().numpy(); indices=indices.detach().cpu().numpy()
+    best={}
+    for fi in np.flatnonzero(scores > conf):
+        name=str(name_map[indices[fi]])
+        if name not in best or scores[fi] > scores[best[name]]:
+            best[name]=int(fi)
+    selected=sorted(best.values())
+    if not selected:
+        return np.empty((0,5),np.float32), np.empty(0,dtype=str), np.empty(0,np.float32)
+    boxes=np.array([faces[i].bbox for i in selected],np.float32)
+    return (np.column_stack((boxes,-np.ones(len(selected),np.float32))),
+            np.array([str(name_map[indices[i]]) for i in selected]),scores[selected])

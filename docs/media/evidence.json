@@ -1,0 +1,65 @@
+{
+  "source": "P2E_S5_C2.1",
+  "source_fps": 30.0,
+  "clip_source_frames_one_based": [
+    686,
+    745
+  ],
+  "event": {
+    "frame": 686,
+    "event": "face_confirmed",
+    "track_id": 62,
+    "identity": "ID0023",
+    "score": 0.5552371740341187
+  },
+  "last_pre_gap_row": {
+    "source_frame": "715",
+    "track_id": "62",
+    "identity": "ID0023",
+    "shown": "1",
+    "face_last_frame": "706",
+    "x1": "389.7803039550781",
+    "y1": "135.85894775390625",
+    "x2": "468.5517272949219",
+    "y2": "361.6024475097656"
+  },
+  "return_row": {
+    "source_frame": "727",
+    "track_id": "62",
+    "identity": "ID0023",
+    "shown": "1",
+    "face_last_frame": "706",
+    "x1": "394.23626708984375",
+    "y1": "140.2963409423828",
+    "x2": "479.831298828125",
+    "y2": "282.0816650390625"
+  },
+  "missing_track_frames": [
+    716,
+    717,
+    718,
+    719,
+    720,
+    721,
+    722,
+    723,
+    724,
+    725,
+    726
+  ],
+  "other_track_rows_by_gap_frame": {
+    "716": 2,
+    "717": 2,
+    "718": 2,
+    "719": 2,
+    "720": 2,
+    "721": 2,
+    "722": 2,
+    "723": 2,
+    "724": 2,
+    "725": 2,
+    "726": 2
+  },
+  "missing_seconds": 0.366667,
+  "refresh_frame": 731
+}

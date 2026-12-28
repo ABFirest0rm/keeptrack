@@ -3,7 +3,6 @@ from queue import Full, Empty
 from datetime import datetime, timedelta
 import logging
 import _queue
-# from queue_clear_function import clear_queues
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,9 +21,44 @@ def stop_all(all_stop_flags):
 
 
 
+CONFIRM_NEW = 2      # agreeing matches before a track is first named
+CONFIRM_REPLACE = 3  # consecutive contradicting matches before a name is replaced
+
+
+def confirm_face_matches(display_mem, candidates, tid_name_map, now):
+    """Fold one face-rec result ({track_id: {name, conf, last_seen}}) into the track->name map.
+
+    A name needs repeated agreement before it is shown or replaced. Several tracks may still
+    hold the same name. candidates is {track_id: [name, count, best_conf]}.
+    'face_seen' = time of the last agreeing face match (green label vs amber 'memory').
+    Returns True if a track was named or renamed.
+    """
+    changed = False
+    for tid, match in tid_name_map.items():
+        current = display_mem.get(tid)
+        if current is not None and current['name'] == match['name']:
+            candidates.pop(tid, None)  # agreement resets any contradiction streak
+            current['face_seen'] = now
+            current['conf'] = max(current['conf'], match['conf'])
+            continue
+        name, count, conf = candidates.get(tid, (None, 0, 0.0))
+        if name != match['name']:
+            count, conf = 0, 0.0
+        count, conf = count + 1, max(conf, match['conf'])
+        if count < (CONFIRM_NEW if current is None else CONFIRM_REPLACE):
+            candidates[tid] = [match['name'], count, conf]
+            continue
+        candidates.pop(tid, None)
+        display_mem[tid] = {'name': match['name'], 'conf': conf,
+                            'last_seen': match['last_seen'], 'face_seen': now}
+        changed = True
+    return changed
+
+
 def display_mem_updater(face_rec_to_display_q, track_reset,
                         display_mem, display_mem_lock,
                         reset_interval, known_ids, flags):
+    candidates = {}
 
     last_reset = datetime.now()
     timeout = timedelta(seconds=3)
@@ -33,21 +67,12 @@ def display_mem_updater(face_rec_to_display_q, track_reset,
         curr_time = datetime.now()
         if (curr_time - last_reset) > reset_interval:
             print(f"More than {reset_interval} seconds since last reset")
-            # log.info(f"More than {reset_interval} seconds since last reset")
-
-            # print(f"DISPLAY MEM{display_mem}")
 
             print(f"DISPLAY MEM LOCKED HELPER")
             ids_to_del = []
             for tid in known_ids:
                 last_seen = display_mem[tid]['last_seen']
                 elapsed = curr_time - last_seen
-
-#                     print(f"[{tid}] Last seen: {last_seen.strftime('%H:%M:%S.%f')[:-3]}")
-#                     print(f"[{tid}] Elapsed time: {elapsed.total_seconds():.2f} seconds")
-#
-#                     log.info(f"[{tid}] Last seen: {last_seen.strftime('%H:%M:%S.%f')[:-3]}")
-#                     log.info(f"[{tid}] Elapsed time: {elapsed.total_seconds():.2f} seconds")
 
                 if elapsed > timeout:
                     update = True
@@ -58,8 +83,8 @@ def display_mem_updater(face_rec_to_display_q, track_reset,
                 with display_mem_lock:
                     print(f"HELPER display mem{display_mem}")
                     print(f"HELPER kid{known_ids}")
-                    for tid in known_ids:
-                        del display_mem[tid]
+                    for tid in ids_to_del:  # was `known_ids`: one expiry wiped every name
+                        display_mem.pop(tid, None)
                     known_ids.clear()
                     known_ids.extend(display_mem.keys())
 
@@ -67,7 +92,6 @@ def display_mem_updater(face_rec_to_display_q, track_reset,
                     print(f"HELPER kid after{known_ids}")
                     flags[1] = 1
                     update = False
-            # log.info(f"KNOWN IDS INSIDE: {known_ids}")
 
             if len(known_ids) == 0:
                 track_reset.value = True
@@ -81,44 +105,17 @@ def display_mem_updater(face_rec_to_display_q, track_reset,
                     continue
 
                 if len(tid_name_map) != 0:
-                    # update = False
-                    temp_dict = dict()
-                    for tid in tid_name_map:
-                        if tid not in display_mem or display_mem[tid]['conf'] <= tid_name_map[tid]['conf']:
-                            # update = True
-                            temp_dict[tid] = {'name': tid_name_map[tid]['name'],
-                                              'conf': tid_name_map[tid]['conf'],
-                                              'last_seen': tid_name_map[tid]['last_seen']}
-
-                    if len(temp_dict) > 0:
-                        # print("HELPER NEW DATA RECEIVED UPDATING")
-                        # print("UPDATING DICT")
-                        # print("BEFORE")
-                        # print(display_mem)
-                        pf = perf_counter()
-                        with display_mem_lock:
-#                             print("HELPER UPDATING DICT")
-#                             print(f"HELPER before 2 {display_mem}")
-#                             print(f"HELPER kid 2 {known_ids}")
-                            # print("UPDATING DICT")
-                            display_mem.update(temp_dict)
-                            # known_ids = np.array(tuple(display_mem.keys()), dtype=np.int32)
+                    with display_mem_lock:
+                        if confirm_face_matches(display_mem, candidates, tid_name_map, perf_counter()):
                             known_ids.clear()
                             known_ids.extend(display_mem.keys())
-#                             print(f"HELPER after 2{display_mem}")
-#                             print(f"HELPER kid after 2{known_ids}")
                             flags[1] = 1
-#                         print(f"DISPLAY HELPER LOCKING MEM FOR {(perf_counter() - pf)*1000:.2f}")
-#                         print("AFTER")
-#                         print(display_mem)
                 else:
                     pass
-                    # print("skipping dict update")
-                    # print(known_ids)
 
             except _queue.Empty:
                 pass
                 print("[DISPLAY] Face Frame queue is unexpectedly empty.")
 
         else:
-            sleep(1)
+            sleep(0.05)  # was 1 s: names appeared up to a second after the face match

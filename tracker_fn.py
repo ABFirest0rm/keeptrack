@@ -16,14 +16,7 @@ def track(tracker, detections_numpy, frame_rgb, vehicle_classes=(2, 3, 5, 7)):
                    i.e. detections_numpy
     np array (N x 8)
     '''
-    if detections_numpy.size == 0:
-        return (
-            np.empty((0, 8), dtype=np.float32),
-            np.empty((0, 8), dtype=np.float32))
-
-    tracking_data = tracker.update(detections_numpy, frame_rgb).astype(np.float32)
-    # print(tracking_data)
-    # print(tracking_data.shape)
+    tracking_data = tracker.update(detections_numpy.reshape(-1, 6), frame_rgb[:, :, ::-1].copy()).astype(np.float32)
 
     if tracking_data.size == 0:
         people_tracks = np.empty((0, 8), dtype=np.float32)
