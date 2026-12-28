@@ -1,12 +1,21 @@
-# Multi-Camera Real-Time Vision Pipeline
+# KeepTrack: identify once, keep following
 
 A multi-process video analytics pipeline for **person detection, multi-object tracking with
 ReID, and face-to-track identity association**, running live on several cameras at once.
 Each camera gets its own set of processes and its own track IDs.
 
-**Identify once, keep following.** Once a face is matched, the name is attached to that person's track,
-so they stay identified when their face is turned, unreadable or out of sight, for as long as the
-tracker holds them.
+## The problem: face recognition alone is not enough
+
+In real footage, the face is usually the weakest signal you have:
+
+- **It is small.** A camera covering a room or a doorway gives each face only a few pixels.
+- **It turns away.** A new head angle can look like a different face to the model, or show no face at all.
+- **It gets blocked.** People walk in front of each other, and crowds make that constant.
+
+A system that only recognises faces loses the person every time this happens. A tracker alone can follow
+them, but has no idea who they are. **KeepTrack combines the two:** the face says who, the track says
+where. Once a face is matched, the name is attached to that person's track, so they stay identified when
+their face is turned, unreadable or out of sight, for as long as the tracker holds them.
 
 ![One camera processed live: tracked people, face-matched names, FPS and latency](docs/media/live_demo.gif)
 
