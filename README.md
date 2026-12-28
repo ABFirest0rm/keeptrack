@@ -117,6 +117,14 @@ late and still lands on the right person, because it is attached to a Track ID, 
 
 ## Design decisions
 
+- **One process per stage,** because Python's global lock would make threads take turns. Each stage runs in
+  parallel, and if one dies the camera's pipeline shuts down cleanly.
+- **Detect every 2nd frame, show every frame.** Skipped frames are drawn with the previous frame's boxes,
+  so video stays smooth for half the detection work.
+- **Display hands frames to a separate face recognition process,** so a slow face match never holds up the
+  video. A late name still lands on the right person, because it is attached to a Track ID.
+- **A thread inside Display collects the face results.** It mostly waits and shares the name table with the
+  drawing loop, so a thread with a lock is enough.
 - **Matching faces to bodies without IoU.** A face covers too little of a body box for IoU to be reliable,
   so each face goes to the body that contains it with the closest top edge.
 - **Always show the newest frame.** If a stage falls behind, old frames are dropped, so delay does not
