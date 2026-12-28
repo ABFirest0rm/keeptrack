@@ -97,16 +97,30 @@ with every drawn box.
                                                    └─────────────┘
 ```
 
+### The journey of a frame
+
+1. **Capture** reads the frame and sets the pace for everything downstream.
+2. **YOLO** detects people on every 2nd frame.
+3. **Tracker** gives each person a Track ID.
+4. **Display** draws the result at once; on the skipped frames it reuses the last boxes.
+5. **Face recognition** gets a copy of the detected frame, on a side path, and matches faces to tracks.
+6. **A thread inside Display** receives those matches and updates the Track ID to name table.
+
+**Why separate processes?** Each stage is heavy, and Python's global lock would make threads take turns.
+As processes they run in parallel, and if one dies the camera's pipeline shuts down cleanly.
+
+**Why a thread inside Display?** It mostly waits for face results and shares the name table with the
+drawing loop, so a thread with a lock is enough.
+
+**Why is video never held up?** Face recognition is off the main path. A name can arrive a few frames
+late and still lands on the right person, because it is attached to a Track ID, not to a frame.
+
 ## Design decisions
 
 - **Always show the newest frame.** If a stage falls behind, old frames are dropped, so delay does not
   build up.
-- **Detect every 2nd frame, show every frame.** The frames in between reuse the last boxes, which keeps
-  video smooth for half the detection work.
-- **Face recognition runs on the side.** It has its own process, so a slow face match never freezes the video.
 - **A name needs proof.** Two matching faces give a track its name; three different ones in a row are
   needed to change it. A name showing on two people at once is marked with `?`.
-- **One process per stage**, so Python's global lock does not make the stages wait on each other.
 
 ## Running
 
