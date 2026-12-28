@@ -156,17 +156,6 @@ See [DEMO.md](DEMO.md) for environment setup, model and data inputs, and reprodu
 - Live queues are drop-oldest by design: under overload, stale frames are dropped instead of building up latency.
 - A face label rides on a tracker ID. If the tracker swaps two IDs in a tight crowd, the label can follow the wrong person until later face matches correct it.
 
-## Roadmap
-
-- [ ] Reduce two-stream latency (~0.5 s measured)
-- [x] Config file + CLI (`--source`, `--tracker`, `--no-face`)
-- [x] Per-stream fps + latency logging (`[STATS]`, `*.frames.csv`) and measured table
-- [ ] Share one face-recognition / ReID GPU worker across cameras to scale to more cameras
-- [ ] Cross-camera identity hand-off (the same person under one global ID)
-- [x] Clean shutdown when a worker fails
-- [ ] Structured logging
-- [x] Local demo GIF and architecture diagram
-
 ## Offline audit demo
 
 `demo_poi.py` + `render_poi_review.py` are a separate, **offline** frame-by-frame audit path
