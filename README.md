@@ -153,7 +153,6 @@ See [DEMO.md](DEMO.md) for environment setup, model and data inputs, and reprodu
 
 ## Known issues
 
-- Live queues are drop-oldest by design: under overload, stale frames are dropped instead of building up latency.
 - A face label rides on a tracker ID. If the tracker swaps two IDs in a tight crowd, the label can follow the wrong person until later face matches correct it.
 
 ## Offline audit demo
