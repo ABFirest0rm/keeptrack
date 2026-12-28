@@ -47,7 +47,8 @@ head, a tiny face in a crowd or someone walking in front does not cost the ident
 
 ![Real speed: the person with ID0030 is identified, lost behind another person and reacquired](docs/media/target_normal.gif)
 
-How these were made: body boxes, Track IDs and the point where the Face ID was assigned come from the
+How these were made: the console layout (side panel and captions) is a visualisation rendered from that
+run; the live pipeline draws the simpler view shown in the first GIF. Body boxes, Track IDs and the point where the Face ID was assigned come from the
 live pipeline's logs. Face boxes were added afterwards by running the same face model on every frame,
 so they are denser than what the live pipeline sampled. The captions and the matched / not matched
 labels follow the live pipeline.
