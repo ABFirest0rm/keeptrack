@@ -1,8 +1,8 @@
 # KeepTrack: identify once, keep following
 
-A multi-process video analytics pipeline for **person detection, multi-object tracking with
-ReID, and face-to-track identity association**, running live on several cameras at once.
-Each camera gets its own set of processes and its own track IDs.
+A real-time, multi-process pipeline for **person detection, multi-object tracking with ReID, and
+face-to-track identity association**. Built for a single camera, it can also run independent streams side
+by side, each with its own processes and track IDs.
 
 ## The problem: face recognition alone is not enough
 
@@ -73,13 +73,18 @@ Display fps is counted at the display process. Per-second numbers are printed as
 Every saved run writes `*.frames.csv` with per-frame wall-clock times and latency, and `*.tracks.csv`
 with every drawn box.
 
+> **Note:** KeepTrack was originally developed as a college semester project: a single-camera, real-time
+> person tracking and face recognition system. Running two independent streams was an additional experiment
+> in parallel processing: both held ~23–24 fps, and latency rose from 54 ms to about 0.5 s, still
+> sub-second. It was later hardened with tests and failure handling.
+
 ## What it does
 
 - **Detection:** YOLO12n (Ultralytics) on GPU. The offline person-of-interest demo detects people.
 - **Tracking:** BoostTrack / BoT-SORT via `boxmot`, with OSNet (`osnet_x0_25_msmt17`) appearance ReID.
 - **Face recognition:** InsightFace `buffalo_l` embeddings, cosine-matched against a local face DB,
   then **associated to tracks** so a name sticks to a person across frames.
-- **Multi-camera:** one independent pipeline (set of processes) per source — webcam or video file.
+- **Multiple streams:** one independent pipeline (set of processes) per source — webcam or video file.
 - **Monitoring:** per-camera CPU and RAM, plus GPU load and memory, via `psutil` + NVML.
 
 ## Architecture
