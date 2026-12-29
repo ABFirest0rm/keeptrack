@@ -1,6 +1,6 @@
 # KeepTrack: identify once, keep following
 
-A real-time, multi-process pipeline for **person detection, multi-object tracking with ReID, and
+A real-time, multi-process pipeline for **person detection, multi-person tracking with ReID, and
 face-to-track identity association**. Built for a single camera, it can also run independent streams side
 by side, each with its own processes and track IDs.
 
