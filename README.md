@@ -122,12 +122,19 @@ late and still lands on the right person, because it is attached to a Track ID, 
 
 ## Design decisions
 
-- **One process per stage,** because Python's global lock would make threads take turns. Each stage runs in
-  parallel, and if one dies the camera's pipeline shuts down cleanly.
+- **Not one straight line.** Run one after another, every frame would wait for the slowest model, and
+  latency would be high. Each stage is its own process, so they work in parallel, Python's global lock
+  doesn't make them take turns, and a failure shuts the camera down cleanly.
+- **Speed comes with a catch.** Frames are skipped, and every queue drops old ones when a stage falls
+  behind, so two stages can't assume they are looking at the same frame. Each tracked frame is therefore
+  sent to face recognition together with its own boxes, and a face is never matched against boxes from a
+  different moment.
+- **A heavy face model without a slow video.** Face recognition uses a large model (InsightFace
+  `buffalo_l`) for accuracy, in its own process off the video path. A late name still lands on the right
+  person, because it is attached to a Track ID. The result is ~24 fps with 54 ms median latency on one
+  stream.
 - **Detect every 2nd frame, show every frame.** Skipped frames are drawn with the previous frame's boxes,
   so video stays smooth for half the detection work.
-- **Display hands frames to a separate face recognition process,** so a slow face match never holds up the
-  video. A late name still lands on the right person, because it is attached to a Track ID.
 - **A thread inside Display collects the face results.** It mostly waits and shares the name table with the
   drawing loop, so a thread with a lock is enough.
 - **Matching faces to bodies without IoU.** A face covers too little of a body box for IoU to be reliable,
