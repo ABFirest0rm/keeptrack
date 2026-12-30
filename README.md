@@ -73,10 +73,9 @@ Display fps is counted at the display process. Per-second numbers are printed as
 Every saved run writes `*.frames.csv` with per-frame wall-clock times and latency, and `*.tracks.csv`
 with every drawn box.
 
-> **Note:** KeepTrack was originally developed as a college semester project: a single-camera, real-time
-> person tracking and face recognition system. Running two independent streams was an additional experiment
-> in parallel processing: both held ~23–24 fps, and latency rose from 54 ms to about 0.5 s, still
-> sub-second. It was later hardened with tests and failure handling.
+> **How it grew:** KeepTrack started as a college semester project, a single-camera real-time person
+> tracking and face recognition system. It has since been hardened with tests and failure handling, and
+> run with two independent streams in parallel: both held ~23–24 fps, with latency of about 0.5 s.
 
 ## What it does
 
